@@ -3,13 +3,62 @@
  */
 package org.example
 
+import java.awt.Dimension
+import java.awt.Graphics
+import java.awt.image.BufferedImage
+import java.awt.image.DataBufferInt
+import javax.swing.JFrame
+import javax.swing.JPanel
+import javax.swing.SwingUtilities
+import javax.swing.Timer
+
 class App {
-    val greeting: String
-        get() {
-            return "Hello World!"
-        }
+    // Using a specific render width and height means we do less work (320 x 200 = 64,000 pixels
+    // here). We then scale up the image in GamePanel. This will also give us a 'chunky' look
+    // that's part of the original Wolfenstein 3D style.
+    val frameBuffer = FrameBuffer(RENDER_WIDTH, RENDER_HEIGHT)
+    val panel = GamePanel(frameBuffer, SCALE)
+    val frame = JFrame()
+    val timer = Timer(TIMER_DELAY_MS) { tick() }
+    
+    private var frameCount = 0
+    
+    fun run() {
+        frame.title = "Raycasting Demo"
+        frame.add(panel)
+        frame.pack()
+        frame.defaultCloseOperation = JFrame.EXIT_ON_CLOSE
+        frame.setLocationRelativeTo(null)
+        frame.isResizable = false
+        frame.isVisible = true
+        
+        timer.start()
+    }
+    
+    private fun tick() {
+        // Update frameCount for the offset in the checkerboard pattern
+        frameCount++
+            
+        // Render the pattern
+        drawCheckerboard(frameBuffer, frameCount)
+        
+        // Repaint the GamePanel every time there is a 'tick'
+        panel.repaint()
+    }
+    
+    companion object {
+        const val RENDER_WIDTH = 320
+        const val RENDER_HEIGHT = 200
+        const val SCALE = 2
+        // 1000ms / 60 = 16.7
+        const val TIMER_DELAY_MS = 16 // ~60 FPS
+    }
 }
 
 fun main() {
-    println(App().greeting)
+    // Runs UI setup on the Event Dispatch Thread (EDT), which is the only thread that's
+    // allowed to touch Swing components
+    SwingUtilities.invokeLater { 
+        App().run()
+    }
 }
