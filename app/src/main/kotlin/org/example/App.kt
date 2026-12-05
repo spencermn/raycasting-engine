@@ -5,6 +5,8 @@ package org.example
 
 import java.awt.Dimension
 import java.awt.Graphics
+import java.awt.event.KeyAdapter
+import java.awt.event.KeyEvent
 import java.awt.image.BufferedImage
 import java.awt.image.DataBufferInt
 import javax.swing.JFrame
@@ -20,11 +22,13 @@ class App {
     val panel = GamePanel(frameBuffer, SCALE)
     val frame = JFrame()
     val timer = Timer(TIMER_DELAY_MS) { tick() }
-    
-    private var frameCount = 0
+    val keyInput = KeyInput()
+        
+    private val world = World()
+    private val player = Player()
     
     fun run() {
-        frame.title = "Raycasting Demo"
+        frame.title = "Raycasting Engine"
         frame.add(panel)
         frame.pack()
         frame.defaultCloseOperation = JFrame.EXIT_ON_CLOSE
@@ -32,15 +36,30 @@ class App {
         frame.isResizable = false
         frame.isVisible = true
         
+        panel.addKeyListener(keyInput)
+        panel.isFocusable = true
+        panel.requestFocusInWindow()
+        
         timer.start()
     }
     
     private fun tick() {
-        // Update frameCount for the offset in the checkerboard pattern
-        frameCount++
+        if (keyInput.isKeyDown(KeyEvent.VK_W)) {
+            player.moveForward(MOVEMENT_SPEED)
+        }
+        if (keyInput.isKeyDown(KeyEvent.VK_S)) {
+            player.moveBackward(MOVEMENT_SPEED)
+        }
+        if (keyInput.isKeyDown(KeyEvent.VK_A)) {
+            player.rotateLeft(ROTATION_SPEED)
+        }
+        if (keyInput.isKeyDown(KeyEvent.VK_D)) {
+            player.rotateRight(ROTATION_SPEED)
+        }
             
-        // Render the pattern
-        drawCheckerboard(frameBuffer, frameCount)
+        drawMap(frameBuffer, world, CELL_SIZE)
+        drawPlayer(frameBuffer, player, CELL_SIZE)
+        drawDirectionLine(frameBuffer, player, CELL_SIZE)
         
         // Repaint the GamePanel every time there is a 'tick'
         panel.repaint()
@@ -52,6 +71,9 @@ class App {
         const val SCALE = 2
         // 1000ms / 60 = 16.7
         const val TIMER_DELAY_MS = 16 // ~60 FPS
+        const val CELL_SIZE = 16
+        const val MOVEMENT_SPEED = 0.05
+        const val ROTATION_SPEED = 0.05
     }
 }
 

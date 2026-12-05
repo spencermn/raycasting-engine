@@ -15,4 +15,12 @@ class FrameBuffer(val width: Int, val height: Int) {
         }
         pixelArray[x + y * width] = color
     }
+    
+    fun containsCoordinate(x: Int, y: Int): Boolean {
+        return if (x in 0..<width && y in 0..<height) {
+            true
+        } else {
+            false
+        }
+    }
 }
