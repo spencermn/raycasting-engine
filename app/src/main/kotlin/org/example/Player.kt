@@ -7,7 +7,9 @@ import kotlin.math.sin
 class Player {
     // The player's position is stored as coordinates on a plane
     var positionX: Double = 2.5
+        private set
     var positionY: Double = 2.5
+        private set
 
     // The player's angle, measured in radians. An angle of 0 radians points right. Note that the
     // y-axis is "flipped" from what it normally would be in math, since y increases down.
@@ -22,7 +24,7 @@ class Player {
     val dirY: Double get() = sin(angle)
 
     // The camera plane is rotated 90 degress clockwise from the player's direction, so
-    // that it's perpendicular
+    // that it's perpendicular.
     val cameraPlaneX: Double get() = -dirY * FOV_SCALE
     val cameraPlaneY: Double get() = dirX * FOV_SCALE
 

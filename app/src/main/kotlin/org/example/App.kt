@@ -12,10 +12,10 @@ class App {
     // Using a specific render width and height means we do less work (320 x 200 = 64,000 pixels
     // here). We then scale up the image in GamePanel. This will also give us a 'chunky' look
     // that's part of the original Wolfenstein 3D style.
-    val frameBuffer = FrameBuffer(RENDER_WIDTH, RENDER_HEIGHT)
-    val panel = GamePanel(frameBuffer, SCALE)
-    val frame = JFrame()
-    val timer = Timer(TIMER_DELAY_MS) { tick() }
+    private val frameBuffer = FrameBuffer(RENDER_WIDTH, RENDER_HEIGHT)
+    private val panel = GamePanel(frameBuffer, SCALE)
+    private val frame = JFrame()
+    private val timer = Timer(TIMER_DELAY_MS) { tick() }
     val keyInput = KeyInput()
 
     private val tileMap = TileMap()
@@ -51,9 +51,13 @@ class App {
             player.rotateRight(ROTATION_SPEED)
         }
 
-        drawMap(frameBuffer, tileMap, CELL_SIZE)
-        drawPlayer(frameBuffer, player, CELL_SIZE)
-        drawFan(frameBuffer, tileMap, player, CELL_SIZE)
+        if (keyInput.isKeyDown(KeyEvent.VK_M)) {
+            drawMap(frameBuffer, tileMap, CELL_SIZE)
+            drawPlayer(frameBuffer, player, CELL_SIZE)
+            drawFan(frameBuffer, tileMap, player, CELL_SIZE)
+        } else {
+            drawGame(frameBuffer, tileMap, player)
+        }
 
         // Repaint the GamePanel every time there is a 'tick'
         panel.repaint()

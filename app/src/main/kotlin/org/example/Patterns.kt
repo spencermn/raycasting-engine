@@ -9,6 +9,10 @@ private const val BLACK = 0x000000
 private const val BLUE = 0x0000FF
 private const val GREEN = 0x00ab66
 private const val RED = 0xFF0000
+private const val DARK_GRAY = 0x5b5b5b
+private const val LIGHT_GRAY = 0x999999
+private const val LIGHT_GREEN = 0x93c47d
+private const val DARK_GREEN = 0x6aa84f
 
 fun drawCheckerboard(
     frameBuffer: FrameBuffer,
@@ -86,34 +90,6 @@ fun drawDirectionLine(
     }
 }
 
-private fun drawWorldLine(
-    frameBuffer: FrameBuffer,
-    startX: Double,
-    startY: Double,
-    endX: Double,
-    endY: Double,
-    cellSize: Int,
-    color: Int,
-) {
-    // Convert coordinates to pixel space
-    val pixelStartX = startX * cellSize
-    val pixelStartY = startY * cellSize
-    val deltaX = endX * cellSize - pixelStartX
-    val deltaY = endY * cellSize - pixelStartY
-
-    // Use Pythagorean theorem to find the length of the line in pixels. Making it at least one avoids a NaN error
-    val steps = maxOf(1, ceil(hypot(deltaX, deltaY)).toInt())
-
-    for (i in 0..steps) {
-        val distance = i.toDouble() / steps
-        val pixelX = (pixelStartX + deltaX * distance).roundToInt()
-        val pixelY = (pixelStartY + deltaY * distance).roundToInt()
-        if (frameBuffer.containsCoordinate(pixelX, pixelY)) {
-            frameBuffer.setPixel(pixelX, pixelY, color)
-        }
-    }
-}
-
 fun drawFan(
     frameBuffer: FrameBuffer,
     tileMap: TileMap,
@@ -140,5 +116,82 @@ fun drawFan(
         val hitY = player.positionY + rayDirY * hit.distance
 
         drawWorldLine(frameBuffer, player.positionX, player.positionY, hitX, hitY, cellSize, RED)
+    }
+}
+
+fun drawGame(
+    frameBuffer: FrameBuffer,
+    tileMap: TileMap,
+    player: Player,
+) {
+    val topHalf = frameBuffer.height / 2
+
+    for (y in 0..<topHalf) {
+        for (x in 0..<frameBuffer.width) {
+            frameBuffer.setPixel(x, y, DARK_GRAY)
+        }
+    }
+
+    // Works if the height is odd
+    for (y in topHalf..<frameBuffer.height) {
+        for (x in 0..<frameBuffer.width) {
+            frameBuffer.setPixel(x, y, LIGHT_GRAY)
+        }
+    }
+
+    for (x in 0..<frameBuffer.width) {
+        // Calculates where the column is on the camera plane: -1 (left) to +1 (right)
+        val cameraX = 2.0 * x / frameBuffer.width - 1
+
+        // TODO: Document how this works
+        val rayDirX = player.dirX + player.cameraPlaneX * cameraX
+        val rayDirY = player.dirY + player.cameraPlaneY * cameraX
+
+        val hit = castRay(tileMap, player.positionX, player.positionY, rayDirX, rayDirY)
+
+        val color: Int =
+            if (hit.side == 1) {
+                DARK_GREEN
+            } else {
+                LIGHT_GREEN
+            }
+
+        val wallHeight = (frameBuffer.height / hit.distance).roundToInt()
+
+        // Maximum height of our drawing is the frameBuffer height
+        val drawStart = (frameBuffer.height / 2 - wallHeight / 2).coerceIn(0, frameBuffer.height - 1)
+        val drawEnd = (frameBuffer.height / 2 + wallHeight / 2).coerceIn(0, frameBuffer.height - 1)
+
+        for (y in drawStart..drawEnd) {
+            frameBuffer.setPixel(x, y, color)
+        }
+    }
+}
+
+private fun drawWorldLine(
+    frameBuffer: FrameBuffer,
+    startX: Double,
+    startY: Double,
+    endX: Double,
+    endY: Double,
+    cellSize: Int,
+    color: Int,
+) {
+    // Convert coordinates to pixel space
+    val pixelStartX = startX * cellSize
+    val pixelStartY = startY * cellSize
+    val deltaX = endX * cellSize - pixelStartX
+    val deltaY = endY * cellSize - pixelStartY
+
+    // Use Pythagorean theorem to find the length of the line in pixels. Making it at least one avoids a NaN error
+    val steps = maxOf(1, ceil(hypot(deltaX, deltaY)).toInt())
+
+    for (i in 0..steps) {
+        val distance = i.toDouble() / steps
+        val pixelX = (pixelStartX + deltaX * distance).roundToInt()
+        val pixelY = (pixelStartY + deltaY * distance).roundToInt()
+        if (frameBuffer.containsCoordinate(pixelX, pixelY)) {
+            frameBuffer.setPixel(pixelX, pixelY, color)
+        }
     }
 }
