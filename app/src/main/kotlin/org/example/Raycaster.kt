@@ -3,13 +3,15 @@ package org.example
 import kotlin.math.abs
 import kotlin.math.floor
 
-// TODO: Document this test to make sure I know what's going on
+// TODO: Document this class to make sure I know what's going on
 
 data class RayHit(
-    val mapCellX: Int, // Wall cell that ray hit
+    // Wall cell that ray hit
+    val mapCellX: Int,
     val mapCellY: Int,
     val distance: Double,
-    val side: Int, // 0 = vertical grid line, 1 = horizontal
+    // 0 = vertical grid line, 1 = horizontal
+    val side: Int,
 )
 
 fun castRay(

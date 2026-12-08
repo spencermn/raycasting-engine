@@ -86,50 +86,7 @@ fun drawDirectionLine(
     }
 }
 
-// fun drawCameraPlane(frameBuffer: FrameBuffer, player: Player, cellSize: Int) {
-//     // We store the player's angle, and compute their direction vector (dirX, dirY).
-
-//     // The camera plane is a direction vector that's perpendicular to the players direction,
-//     // so we rotate the player's direction vector 90 degrees
-//     val planeX = -player.dirY * FOV_SCALE
-//     val planeY = player.dirX * FOV_SCALE
-
-//     val planeCenterX = player.positionX + player.dirX
-//     val planeCenterY = player.positionY + player.dirY
-
-//     val leftX = planeCenterX - planeX
-//     val leftY = planeCenterY - planeY
-//     val rightX = planeCenterX + planeX
-//     val rightY = planeCenterY + planeY
-
-//     for (i in 1..16) {
-//         val distance = i / 16.0
-//         val pointX = player.positionX + (leftX - player.positionX) * distance
-//         val pointY = player.positionY + (leftY - player.positionY) * distance
-//         val pixelX = (pointX * cellSize).roundToInt()
-//         val pixelY = (pointY * cellSize).roundToInt()
-
-//         if (frameBuffer.containsCoordinate(pixelX, pixelY)) {
-//             frameBuffer.setPixel(pixelX, pixelY, GREEN)
-//         }
-//     }
-
-//     for (i in 1..16) {
-//         val distance = i / 16.0
-//         val pointX = player.positionX + (rightX - player.positionX) * distance
-//         val pointY = player.positionY + (rightY - player.positionY) * distance
-//         val pixelX = (pointX * cellSize).roundToInt()
-//         val pixelY = (pointY * cellSize).roundToInt()
-
-//         if (frameBuffer.containsCoordinate(pixelX, pixelY)) {
-//             frameBuffer.setPixel(pixelX, pixelY, GREEN)
-//         }
-//     }
-
-//     drawWorldLine(frameBuffer, leftX, leftY, rightX, rightY, cellSize, RED)
-// }
-
-fun drawWorldLine(
+private fun drawWorldLine(
     frameBuffer: FrameBuffer,
     startX: Double,
     startY: Double,
@@ -144,8 +101,8 @@ fun drawWorldLine(
     val deltaX = endX * cellSize - pixelStartX
     val deltaY = endY * cellSize - pixelStartY
 
-    // Use Pythagorean theorem to find the length of the line in pixels
-    val steps = ceil(hypot(deltaX, deltaY)).toInt()
+    // Use Pythagorean theorem to find the length of the line in pixels. Making it at least one avoids a NaN error
+    val steps = maxOf(1, ceil(hypot(deltaX, deltaY)).toInt())
 
     for (i in 0..steps) {
         val distance = i.toDouble() / steps
@@ -154,34 +111,6 @@ fun drawWorldLine(
         if (frameBuffer.containsCoordinate(pixelX, pixelY)) {
             frameBuffer.setPixel(pixelX, pixelY, color)
         }
-    }
-}
-
-fun drawRay(
-    frameBuffer: FrameBuffer,
-    tileMap: TileMap,
-    player: Player,
-    cellSize: Int,
-) {
-    val startX = player.positionX * cellSize
-    val startY = player.positionY * cellSize
-
-    var hitWall = false
-    var scaleValue = 0.1
-
-    while (!hitWall) {
-        val pixelX = (startX + player.dirX * scaleValue).roundToInt()
-        val pixelY = (startY + player.dirY * scaleValue).roundToInt()
-
-        if (tileMap.isWall(pixelX / cellSize, pixelY / cellSize)) {
-            hitWall = true
-        }
-
-        if (frameBuffer.containsCoordinate(pixelX, pixelY)) {
-            frameBuffer.setPixel(pixelX, pixelY, RED)
-        }
-
-        scaleValue += 0.1
     }
 }
 
@@ -195,7 +124,6 @@ fun drawFan(
 
     for (x in 0..<columns) {
         // We're only drawing every 10th ray for debugging, so we can see the actual rays
-        // Only draw every 10th ray, plus the last, so the fan stays readable
         if (x % 10 != 0 && x != columns - 1) continue
 
         // Where this column sits on the camera plane: -1 (left) to about +1 (right)
