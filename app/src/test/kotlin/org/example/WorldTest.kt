@@ -6,12 +6,21 @@ import kotlin.test.assertTrue
 
 class WorldTest {
     @Test fun testIsWall() {
-        val world = TileMap()
+        val tileMap =
+            TileMap(
+                arrayOf(
+                    intArrayOf(1, 1, 1, 1, 1, 1),
+                    intArrayOf(1, 0, 0, 0, 0, 1),
+                    intArrayOf(1, 0, 0, 0, 0, 1),
+                    intArrayOf(1, 0, 0, 0, 0, 1),
+                    intArrayOf(1, 0, 0, 0, 0, 1),
+                    intArrayOf(1, 1, 1, 1, 1, 1),
+                ),
+            )
 
-        assertTrue(world.isWall(0, 0))
-        assertFalse(world.isWall(1, 1))
-        assertTrue(world.isWall(-1, 0))
-        // TODO: Remove after default world is not 6x6 cells
-        assertTrue(world.isWall(6, 6))
+        assertTrue(tileMap.isWall(0, 0))
+        assertTrue(tileMap.isWall(-1, 0))
+        assertTrue(tileMap.isWall(6, 6))
+        assertFalse(tileMap.isWall(1, 1))
     }
 }

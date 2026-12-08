@@ -18,7 +18,7 @@ class App {
     val timer = Timer(TIMER_DELAY_MS) { tick() }
     val keyInput = KeyInput()
 
-    private val world = TileMap()
+    private val tileMap = TileMap()
     private val player = Player()
 
     fun run() {
@@ -51,12 +51,9 @@ class App {
             player.rotateRight(ROTATION_SPEED)
         }
 
-        drawMap(frameBuffer, world, CELL_SIZE)
+        drawMap(frameBuffer, tileMap, CELL_SIZE)
         drawPlayer(frameBuffer, player, CELL_SIZE)
-        // drawDirectionLine(frameBuffer, player, CELL_SIZE)
-        // drawCameraPlane(frameBuffer, player, CELL_SIZE)
-        // drawRay(frameBuffer, world, player, CELL_SIZE)
-        drawFan(frameBuffer, world, player, CELL_SIZE)
+        drawFan(frameBuffer, tileMap, player, CELL_SIZE)
 
         // Repaint the GamePanel every time there is a 'tick'
         panel.repaint()
