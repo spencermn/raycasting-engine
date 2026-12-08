@@ -30,6 +30,7 @@ class TileMapTest {
     }
 
     @Test fun testIsWallBounds() {
+        assertFalse(tileMap.isWall(5, 3))
         assertTrue(tileMap.isWall(-1, 2))
         assertTrue(tileMap.isWall(7, 2))
         assertTrue(tileMap.isWall(2, -1))

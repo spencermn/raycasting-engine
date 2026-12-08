@@ -1,25 +1,29 @@
 # Raycasting Engine
 
-A raycasting engine built in Kotlin, using Java Swing/AWT.
+A game engine that uses [raycasting](https://en.wikipedia.org/wiki/Ray_casting) to construct a 3D rendering of a space,
+the same method used by early 3D video games like [Wolfenstein 3D](https://en.wikipedia.org/wiki/Wolfenstein_3D). The engine
+is built in Kotlin and uses the Java Swing library to construct the GUI.
 
-The world is represented as a 2D grid of cells. The player moves around that grid of cells.
-Their direction is stored as an angle.
+Controls:
+- Move forward/backward with W/S
+- Rotate with A/D
+- Toggle the map view with M
 
-The player's position is stored as coordinates, (x, y). Aditionally, we store the player's angle,
-and from that compute their direction (x, y) as a vector
+## How it works
 
-Facing up is (-1, 0)
-Facing right is (0, 1)
-Facing down is (1, 0)
-Facing left is (0, -1)
+The game world is represented as a 2D grid of cells, stored in a 2D array, with the x direction increasing horizontally to the
+right, and the y direction increasing vertically down. The player's position is stored as a pair of coordinates, and an angle
+is stored in radians. This angle is used to calculate a direction vector, which is just a [point on the unit circle](https://en.wikipedia.org/wiki/Unit_circle), which is used for movement and rendering the 3D space. Because the y direction is 'flipped' from what it would be
+in a standard math setting, a direction vector of (-1, 0) cooresponds to facing up on the screen.
 
-Notice Y is flipped from a traditional graph, this is just because of how the pixels are stored.
+To build the 3D render, we use use a "Digital differential analyzer", or DDA algorithm, a type of algorithm that can be used to draw lines
+on grids of pixels. First, a camera plane that is perpendicular to the player's direction vector is calculated. Each column of pixels on the
+screen maps to a point on that camera plane, and we then calculate a direction vector from the player to each of those points. Using the DDA
+algorithm, we can the draw a line, or "ray", from the player, through the point on the camera plane, stopping at the nearest wall. The algorithm
+steps through the gridlines of the cells in the 2D space, and each time it crosses into a new cell, checks if it is a wall. For each column of pixels, we use the distance that each ray has to travel to the gridline of a wall cell to calculate the height of the wall for that column.
 
-https://en.wikipedia.org/wiki/Unit_circle
+## Development
 
-This allows us to easily calculate the x and y coorinates of a point 1 cell length away from
-the player by taking player.x + directio.x and player.y + direction.y
-
-## Usage
-
-Run the project with `./gradlew run` from inside the project directory.
+- `./gradlew run` to run the project
+- `./gradlew test` to run tests
+- `./gradlew ktlintCheck` for linting
