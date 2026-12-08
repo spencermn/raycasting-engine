@@ -6,7 +6,7 @@ import kotlin.test.assertTrue
 
 class WorldTest {
     @Test fun testIsWall() {
-        val world = World()
+        val world = TileMap()
 
         assertTrue(world.isWall(0,0))
         assertFalse(world.isWall(1, 1))

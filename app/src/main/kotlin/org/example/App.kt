@@ -3,14 +3,8 @@
  */
 package org.example
 
-import java.awt.Dimension
-import java.awt.Graphics
-import java.awt.event.KeyAdapter
 import java.awt.event.KeyEvent
-import java.awt.image.BufferedImage
-import java.awt.image.DataBufferInt
 import javax.swing.JFrame
-import javax.swing.JPanel
 import javax.swing.SwingUtilities
 import javax.swing.Timer
 
@@ -24,7 +18,7 @@ class App {
     val timer = Timer(TIMER_DELAY_MS) { tick() }
     val keyInput = KeyInput()
         
-    private val world = World()
+    private val world = TileMap()
     private val player = Player()
     
     fun run() {
@@ -59,7 +53,10 @@ class App {
             
         drawMap(frameBuffer, world, CELL_SIZE)
         drawPlayer(frameBuffer, player, CELL_SIZE)
-        drawDirectionLine(frameBuffer, player, CELL_SIZE)
+        // drawDirectionLine(frameBuffer, player, CELL_SIZE)
+        // drawCameraPlane(frameBuffer, player, CELL_SIZE)
+        // drawRay(frameBuffer, world, player, CELL_SIZE)
+        drawFan(frameBuffer, world, player, CELL_SIZE)
         
         // Repaint the GamePanel every time there is a 'tick'
         panel.repaint()
