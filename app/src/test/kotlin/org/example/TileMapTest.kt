@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class WorldTest {
+class TileMapTest {
     @Test fun testIsWall() {
         val tileMap =
             TileMap(

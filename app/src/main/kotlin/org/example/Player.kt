@@ -15,6 +15,7 @@ class Player {
     // y-axis is "flipped" from what it normally would be in math, since y increases down.
     // -PI / 2 rotates the angle 90 degress counter clockwise, so the angle points up
     var angle: Double = -PI / 2
+        private set
 
     // A direction vector is calculated from the angle. These coordinates are a point on the
     // unit circle, so the direction vector is always length 1 away from the player, which

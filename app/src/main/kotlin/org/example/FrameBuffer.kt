@@ -8,7 +8,7 @@ class FrameBuffer(val width: Int, val height: Int) {
     val image = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
 
     // Pixels in the image are represented as an array of pixels, sorted in rows
-    val pixelArray: IntArray = (image.raster.dataBuffer as DataBufferInt).data
+    private val pixelArray: IntArray = (image.raster.dataBuffer as DataBufferInt).data
 
     fun setPixel(
         x: Int,

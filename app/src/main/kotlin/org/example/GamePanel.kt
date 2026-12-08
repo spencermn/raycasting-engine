@@ -4,7 +4,7 @@ import java.awt.Dimension
 import java.awt.Graphics
 import javax.swing.JPanel
 
-class GamePanel(val frameBuffer: FrameBuffer, scale: Int) : JPanel() {
+class GamePanel(private val frameBuffer: FrameBuffer, scale: Int) : JPanel() {
     init {
         preferredSize = Dimension(frameBuffer.width * scale, frameBuffer.height * scale)
     }

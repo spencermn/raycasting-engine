@@ -16,7 +16,7 @@ class App {
     private val panel = GamePanel(frameBuffer, SCALE)
     private val frame = JFrame()
     private val timer = Timer(TIMER_DELAY_MS) { tick() }
-    val keyInput = KeyInput()
+    private val keyInput = KeyInput()
 
     private val tileMap = TileMap()
     private val player = Player()
@@ -66,12 +66,12 @@ class App {
     companion object {
         const val RENDER_WIDTH = 320
         const val RENDER_HEIGHT = 200
-        const val SCALE = 2
+        const val SCALE = 4
 
         // 1000ms / 60 = 16.7
         const val TIMER_DELAY_MS = 16 // ~60 FPS
         const val CELL_SIZE = 16
-        const val MOVEMENT_SPEED = 0.05
+        const val MOVEMENT_SPEED = 0.07
         const val ROTATION_SPEED = 0.05
     }
 }
