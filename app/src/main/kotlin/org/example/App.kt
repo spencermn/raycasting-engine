@@ -20,7 +20,7 @@ class App {
 
     private val tileMap = TileMap()
     private val player = Player()
-    
+
     // Used to toggle the map view on and off
     private var showMap = false
     private var wasMKeyDown = false
@@ -54,7 +54,7 @@ class App {
         if (keyInput.isKeyDown(KeyEvent.VK_D)) {
             player.rotateRight(ROTATION_SPEED)
         }
-        
+
         val isMKeyDown = keyInput.isKeyDown(KeyEvent.VK_M)
         if (isMKeyDown && !wasMKeyDown) {
             showMap = !showMap
