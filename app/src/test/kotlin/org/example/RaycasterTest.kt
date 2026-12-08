@@ -4,22 +4,28 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class RaycasterTest {
-    val tileMap = TileMap(arrayOf(
-        intArrayOf(1, 1, 1, 1, 1, 1),
-        intArrayOf(1, 0, 0, 0, 0, 1),
-        intArrayOf(1, 0, 0, 0, 0, 1),
-        intArrayOf(1, 0, 0, 0, 0, 1),
-        intArrayOf(1, 0, 0, 0, 0, 1),
-        intArrayOf(1, 1, 1, 1, 1, 1)
-    )          )
-    
-    private fun assertHit(expected: RayHit, actual: RayHit) {
+    val tileMap =
+        TileMap(
+            arrayOf(
+                intArrayOf(1, 1, 1, 1, 1, 1),
+                intArrayOf(1, 0, 0, 0, 0, 1),
+                intArrayOf(1, 0, 0, 0, 0, 1),
+                intArrayOf(1, 0, 0, 0, 0, 1),
+                intArrayOf(1, 0, 0, 0, 0, 1),
+                intArrayOf(1, 1, 1, 1, 1, 1),
+            ),
+        )
+
+    private fun assertHit(
+        expected: RayHit,
+        actual: RayHit,
+    ) {
         assertEquals(expected.mapCellX, actual.mapCellX)
         assertEquals(expected.mapCellY, actual.mapCellY)
         assertEquals(expected.side, actual.side)
         assertEquals(expected.distance, actual.distance, absoluteTolerance = 1e-9)
     }
-    
+
     @Test
     fun `ray pointing right hits the right wall`() {
         val hit = castRay(tileMap, 2.5, 2.5, 1.0, 0.0)

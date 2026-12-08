@@ -4,11 +4,11 @@ import java.awt.Dimension
 import java.awt.Graphics
 import javax.swing.JPanel
 
-class GamePanel(val frameBuffer: FrameBuffer, scale: Int): JPanel() {
+class GamePanel(val frameBuffer: FrameBuffer, scale: Int) : JPanel() {
     init {
         preferredSize = Dimension(frameBuffer.width * scale, frameBuffer.height * scale)
     }
-    
+
     override fun paintComponent(g: Graphics) {
         super.paintComponent(g)
         // This stretches the original image to fit the scale that's defined

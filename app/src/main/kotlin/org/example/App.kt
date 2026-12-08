@@ -17,10 +17,10 @@ class App {
     val frame = JFrame()
     val timer = Timer(TIMER_DELAY_MS) { tick() }
     val keyInput = KeyInput()
-        
+
     private val world = TileMap()
     private val player = Player()
-    
+
     fun run() {
         frame.title = "Raycasting Engine"
         frame.add(panel)
@@ -29,14 +29,14 @@ class App {
         frame.setLocationRelativeTo(null)
         frame.isResizable = false
         frame.isVisible = true
-        
+
         panel.addKeyListener(keyInput)
         panel.isFocusable = true
         panel.requestFocusInWindow()
-        
+
         timer.start()
     }
-    
+
     private fun tick() {
         if (keyInput.isKeyDown(KeyEvent.VK_W)) {
             player.moveForward(MOVEMENT_SPEED)
@@ -50,22 +50,23 @@ class App {
         if (keyInput.isKeyDown(KeyEvent.VK_D)) {
             player.rotateRight(ROTATION_SPEED)
         }
-            
+
         drawMap(frameBuffer, world, CELL_SIZE)
         drawPlayer(frameBuffer, player, CELL_SIZE)
         // drawDirectionLine(frameBuffer, player, CELL_SIZE)
         // drawCameraPlane(frameBuffer, player, CELL_SIZE)
         // drawRay(frameBuffer, world, player, CELL_SIZE)
         drawFan(frameBuffer, world, player, CELL_SIZE)
-        
+
         // Repaint the GamePanel every time there is a 'tick'
         panel.repaint()
     }
-    
+
     companion object {
         const val RENDER_WIDTH = 320
         const val RENDER_HEIGHT = 200
         const val SCALE = 2
+
         // 1000ms / 60 = 16.7
         const val TIMER_DELAY_MS = 16 // ~60 FPS
         const val CELL_SIZE = 16
@@ -77,7 +78,7 @@ class App {
 fun main() {
     // Runs UI setup on the Event Dispatch Thread (EDT), which is the only thread that's
     // allowed to touch Swing components
-    SwingUtilities.invokeLater { 
+    SwingUtilities.invokeLater {
         App().run()
     }
 }
