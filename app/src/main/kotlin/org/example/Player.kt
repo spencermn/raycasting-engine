@@ -13,7 +13,7 @@ class Player {
 
     // The player's angle, measured in radians. An angle of 0 radians points right. Note that the
     // y-axis is "flipped" from what it normally would be in math, since y increases down.
-    // -PI / 2 rotates the angle 90 degress counter clockwise, so the angle points up
+    // -PI / 2 rotates the angle 90 degress counter clockwise, so the player starts facing up.
     var angle: Double = -PI / 2
         private set
 

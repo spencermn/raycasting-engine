@@ -20,7 +20,7 @@ To build the 3D render, we use use a "Digital differential analyzer", or DDA alg
 on grids of pixels. First, a camera plane that is perpendicular to the player's direction vector is calculated. Each column of pixels on the
 screen maps to a point on that camera plane, and we then calculate a direction vector from the player to each of those points. Using the DDA
 algorithm, we can the draw a line, or "ray", from the player, through the point on the camera plane, stopping at the nearest wall. The algorithm
-steps through the gridlines of the cells in the 2D space, and each time it crosses into a new cell, checks if it is a wall. For each column of pixels, we use the distance that each ray has to travel to the gridline of a wall cell to calculate the height of the wall for that column.
+steps through the gridlines of the cells in the 2D space, and each time it crosses into a new cell, checks if it is a wall. For each column of pixels, we use the distance that each ray has to travel to the gridline of the first wall cell to calculate the height of the wall for that column.
 
 ## Development
 

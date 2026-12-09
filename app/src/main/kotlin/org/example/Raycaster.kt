@@ -16,6 +16,11 @@ data class RayHit(
     val side: Int,
 )
 
+/**
+ * Takes the map, a position, and a direction vector, and returns a RayHit, which contains
+ * the coordinates of the cell that was hit, the distance from the position, and whether
+ * a vertical or horizontal grid line is hit.
+ */
 fun castRay(
     tileMap: TileMap,
     positionX: Double,

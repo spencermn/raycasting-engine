@@ -102,16 +102,13 @@ fun drawFan(
         // We're only drawing every 10th ray for debugging, so we can see the actual rays
         if (x % 10 != 0 && x != columns - 1) continue
 
-        // Where this column sits on the camera plane: -1 (left) to about +1 (right)
         val cameraX = 2.0 * x / columns - 1
 
-        // This column's ray: the direction, nudged sideways along the plane
         val rayDirX = player.dirX + player.cameraPlaneX * cameraX
         val rayDirY = player.dirY + player.cameraPlaneY * cameraX
 
         val hit = castRay(tileMap, player.positionX, player.positionY, rayDirX, rayDirY)
 
-        // Hit point uses this ray's direction, not player.dir
         val hitX = player.positionX + rayDirX * hit.distance
         val hitY = player.positionY + rayDirY * hit.distance
 
@@ -143,7 +140,7 @@ fun drawGame(
         // Calculates where the column is on the camera plane: -1 (left) to +1 (right)
         val cameraX = 2.0 * x / frameBuffer.width - 1
 
-        // TODO: Document how this works
+        // Calculate the ray direction vector
         val rayDirX = player.dirX + player.cameraPlaneX * cameraX
         val rayDirY = player.dirY + player.cameraPlaneY * cameraX
 
@@ -183,7 +180,7 @@ private fun drawWorldLine(
     val deltaX = endX * cellSize - pixelStartX
     val deltaY = endY * cellSize - pixelStartY
 
-    // Use Pythagorean theorem to find the length of the line in pixels. Making it at least one avoids a NaN error
+    // Use Pythagorean theorem to find the length of the line in pixels. Making it at least one avoids a NaN error.
     val steps = maxOf(1, ceil(hypot(deltaX, deltaY)).toInt())
 
     for (i in 0..steps) {
