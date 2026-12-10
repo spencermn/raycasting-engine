@@ -33,12 +33,12 @@ fun drawCheckerboard(
 
 fun drawMap(
     frameBuffer: FrameBuffer,
-    map: TileMap,
+    tileMap: TileMap,
     cellSize: Int,
 ) {
     for (y in 0..<frameBuffer.height) {
         for (x in 0..<frameBuffer.width) {
-            if (map.isWall(x / cellSize, y / cellSize)) {
+            if (tileMap.isWall(x / cellSize, y / cellSize)) {
                 frameBuffer.setPixel(x, y, BLACK)
             } else {
                 frameBuffer.setPixel(x, y, WHITE)
@@ -96,26 +96,37 @@ fun drawFan(
     player: Player,
     cellSize: Int,
 ) {
-    val columns = frameBuffer.width // one ray per screen column (320)
+    val columns = frameBuffer.height
 
     for (x in 0..<columns) {
-        // We're only drawing every 10th ray for debugging, so we can see the actual rays
-        if (x % 10 != 0 && x != columns - 1) continue
+        // Only draw every 10th ray so that we can actually see the individual rays
+        if (x % 10 != 0 && x != columns - 1) {
+            continue
+        }
 
         val cameraX = 2.0 * x / columns - 1
 
         val rayDirX = player.dirX + player.cameraPlaneX * cameraX
         val rayDirY = player.dirY + player.cameraPlaneY * cameraX
 
-        val hit = castRay(tileMap, player.positionX, player.positionY, rayDirX, rayDirY)
+        val collision = castRay(tileMap, player.positionX, player.positionY, rayDirX, rayDirY)
 
-        val hitX = player.positionX + rayDirX * hit.distance
-        val hitY = player.positionY + rayDirY * hit.distance
+        val collisionX = player.positionX + rayDirX * collision.distance
+        val collisionY = player.positionY + rayDirY * collision.distance
 
-        drawWorldLine(frameBuffer, player.positionX, player.positionY, hitX, hitY, cellSize, RED)
+        drawWorldLine(
+            frameBuffer,
+            player.positionX,
+            player.positionY,
+            collisionX,
+            collisionY,
+            cellSize,
+            RED,
+        )
     }
 }
 
+// TODO: Rewrite this function
 fun drawGame(
     frameBuffer: FrameBuffer,
     tileMap: TileMap,
@@ -129,7 +140,7 @@ fun drawGame(
         }
     }
 
-    // Works if the height is odd
+    // Will work even if the frameBuffer height is odd
     for (y in topHalf..<frameBuffer.height) {
         for (x in 0..<frameBuffer.width) {
             frameBuffer.setPixel(x, y, LIGHT_GRAY)
@@ -137,25 +148,23 @@ fun drawGame(
     }
 
     for (x in 0..<frameBuffer.width) {
-        // Calculates where the column is on the camera plane: -1 (left) to +1 (right)
+        // Calculates where the column is on the camera plane, from -1 (right) to +1 (left)
         val cameraX = 2.0 * x / frameBuffer.width - 1
 
-        // Calculate the ray direction vector
         val rayDirX = player.dirX + player.cameraPlaneX * cameraX
         val rayDirY = player.dirY + player.cameraPlaneY * cameraX
 
-        val hit = castRay(tileMap, player.positionX, player.positionY, rayDirX, rayDirY)
+        val collision = castRay(tileMap, player.positionX, player.positionY, rayDirX, rayDirY)
 
         val color: Int =
-            if (hit.side == 1) {
+            if (collision.side == 1) {
                 DARK_GREEN
             } else {
                 LIGHT_GREEN
             }
 
-        val wallHeight = (frameBuffer.height / hit.distance).roundToInt()
+        val wallHeight = (frameBuffer.height / collision.distance).roundToInt()
 
-        // Maximum height of our drawing is the frameBuffer height
         val drawStart = (frameBuffer.height / 2 - wallHeight / 2).coerceIn(0, frameBuffer.height - 1)
         val drawEnd = (frameBuffer.height / 2 + wallHeight / 2).coerceIn(0, frameBuffer.height - 1)
 

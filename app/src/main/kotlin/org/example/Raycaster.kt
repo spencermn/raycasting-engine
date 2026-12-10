@@ -5,77 +5,75 @@ package org.example
 import kotlin.math.abs
 import kotlin.math.floor
 
-// TODO: Document this class to make sure I know what's going on
-
-data class RayHit(
-    // Wall cell that ray hit
-    val mapCellX: Int,
-    val mapCellY: Int,
+data class RayCollision(
+    // Cell that ray hit
+    val cellX: Int,
+    val cellY: Int,
     val distance: Double,
     // 0 = vertical grid line, 1 = horizontal
     val side: Int,
 )
 
 /**
- * Takes the map, a position, and a direction vector, and returns a RayHit, which contains
+ * Takes the map, a position, and a direction vector, and returns a RayCollision, which contains
  * the coordinates of the cell that was hit, the distance from the position, and whether
  * a vertical or horizontal grid line is hit.
  */
 fun castRay(
     tileMap: TileMap,
-    positionX: Double,
-    positionY: Double,
-    rayDirX: Double,
-    rayDirY: Double,
-): RayHit {
-    // Used to track which cell the ray is currently passing through
-    var mapX = floor(positionX).toInt()
-    var mapY = floor(positionY).toInt()
+    posX: Double,
+    posY: Double,
+    dirX: Double,
+    dirY: Double,
+): RayCollision {
+    // What cell the ray is currently passing through
+    var cellX = floor(posX).toInt()
+    var cellY = floor(posY).toInt()
 
-    // How far along the ray you have to travel to cross one whole cell in the x direction
-    val deltaDistX = abs(1.0 / rayDirX)
-    val deltaDistY = abs(1.0 / rayDirY)
+    // How far along the ray you have to travel to cross one whole cell in the x or y direction
+    val deltaDistanceX = abs(1.0 / dirX)
+    val deltaDistanceY = abs(1.0 / dirY)
 
     val stepX: Int
-    var sideDistX: Double
-    if (rayDirX < 0) {
+    var sideDistanceX: Double
+    if (dirX < 0) {
         stepX = -1
-        sideDistX = (positionX - mapX) * deltaDistX
+        sideDistanceX = (posX - cellX) * deltaDistanceX
     } else {
         stepX = 1
-        sideDistX = (mapX + 1.0 - positionX) * deltaDistX
+        sideDistanceX = (cellX + 1.0 - posX) * deltaDistanceX
     }
 
     val stepY: Int
-    var sideDistY: Double
-    if (rayDirY < 0) {
+    var sideDistanceY: Double
+    if (dirY < 0) {
         stepY = -1
-        sideDistY = (positionY - mapY) * deltaDistY
+        sideDistanceY = (posY - cellY) * deltaDistanceY
     } else {
         stepY = 1
-        sideDistY = (mapY + 1.0 - positionY) * deltaDistY
+        sideDistanceY = (cellY + 1.0 - posY) * deltaDistanceY
     }
 
     var side = 0
     while (true) {
-        if (sideDistX < sideDistY) {
-            sideDistX += deltaDistX
-            mapX += stepX
+        if (sideDistanceX < sideDistanceY) {
+            sideDistanceX += deltaDistanceX
+            cellX += stepX
             side = 0
         } else {
-            sideDistY += deltaDistY
-            mapY += stepY
+            sideDistanceY += deltaDistanceY
+            cellY += stepY
             side = 1
         }
-        if (tileMap.isWall(mapX, mapY)) break
+        if (tileMap.isWall(cellX, cellY)) break
     }
 
     val distance =
         if (side == 0) {
-            sideDistX - deltaDistX
+            sideDistanceX - deltaDistanceX
         } else {
-            sideDistY - deltaDistY
+            sideDistanceY - deltaDistanceY
         }
 
-    return RayHit(mapX, mapY, distance, side)
+    return RayCollision(cellX, cellY, distance, side)
 }
